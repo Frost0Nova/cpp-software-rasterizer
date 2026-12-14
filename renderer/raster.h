@@ -1,0 +1,86 @@
+#ifndef RASTER_H
+#define RASTER_H
+
+#include "vec3.h"
+#include "vec2.h"
+#include "triangle.h"
+#include <algorithm>
+#include <vector>
+
+#pragma once
+
+inline void setBuffer(int x , int y , std::vector <vec3>& buffer , vec3& color , int& height , int& width)
+{
+    if (x < 0 || x >= width) return;
+    else if (y < 0 || y >= height) return;
+
+    int pos = (y * width) + x;
+
+    buffer[pos] = color;
+}
+
+inline vec3 down(vec3 rgb)
+{
+    vec3 temp;
+    temp.x = (int)std::clamp(rgb.x , (float)0 , (float)255);
+    temp.y = (int)std::clamp(rgb.y , (float)0 , (float)255);
+    temp.z = (int)std::clamp(rgb.z , (float)0 , (float)255);
+    return temp;
+}
+
+inline void drawLine(int x1 , int y1 , int x2 , int y2 , std::vector <vec3>& buffer , int& height , int& width)
+{
+    bool steep = std::abs(y2 - y1) > std::abs(x2 - x1);
+    if (steep) {std::swap(x1 , y1); std::swap(x2 , y2);}
+
+    std::pair <int , int> p1 = {x1 , y1} , p2 = {x2 , y2};
+    std::pair <int , int> str = std::min(p1 , p2) , end = std::max(p1 , p2);
+
+    int m = x2 - x1 != 0 ? 2 * (end.second - str.second): 0;
+
+    int error = 0;
+    int sign = (m >= 0) - (m <= 0);
+    int y = str.second;
+    int threshold = std::abs(x2 - x1);
+    int dx2 = 2 * std::abs(x2 - x1) * sign;
+    vec3 color = {1 , 1 , 1};
+
+    for (int x = str.first; x <= end.first; x++)
+    {
+        if (steep) setBuffer(y , x , buffer , color , height , width);
+        else setBuffer(x , y , buffer , color , height , width);
+
+        error += m;
+
+        int stepTaken = (error >= threshold) - (-error >= threshold);
+
+        if (std::abs(stepTaken)) {y += stepTaken; error -= dx2;}
+    }
+    
+}
+
+inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height , int& width)
+{
+    std::pair <vec2 , vec2> bound = t.boundingBox();
+    vec2 MIN = bound.first , MAX = bound.second;
+    vec3 color = {1 , 1 , 1};
+
+    if (MAX.x < 0 || MAX.y < 0) return;
+    else if (MIN.x > width - 1 || MIN.y > height - 1) return;
+
+    MIN.x = std::clamp(MIN.x , (float)0 , (float)(width - 1));
+    MIN.y = std::clamp(MIN.y , (float)0 , (float)(height - 1));
+    MAX.x = std::clamp(MAX.x , (float)0 , (float)(width - 1));
+    MAX.y = std::clamp(MAX.y , (float)0 , (float)(height - 1));
+
+    for (int i = MIN.y; i <= MAX.y; i++)
+    {
+        for (int j = MIN.x; j <= MAX.x; j++)
+        {
+            if (t.contain({(float)(j + 0.5), (float)(i + 0.5)})) setBuffer(j , i , buffer , color , height , width);
+        }
+    }
+}
+
+
+#endif

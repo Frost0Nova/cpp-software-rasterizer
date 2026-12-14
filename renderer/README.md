@@ -7,9 +7,10 @@ It draws into a pixel buffer and saves the result as a PPM image.
 - Custom vec3 math class
 - PPM image output
 - Bresenham line drawing (integer-only), all directions, clipped at the edges
+- fills triangles using edge functions with bounding-box clipping
 
 ## Roadmap
-- [ ] Triangle filling
+- [o] Triangle filling
 - [ ] Depth buffer
 - [ ] 3D transforms and .obj loading
 
