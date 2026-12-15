@@ -19,7 +19,7 @@ inline void setBuffer(int x , int y , std::vector <vec3>& buffer , vec3& color ,
     buffer[pos] = color;
 }
 
-inline vec3 down(vec3 rgb)
+inline vec3 rgb_clamp(vec3 rgb)
 {
     vec3 temp;
     temp.x = (int)std::clamp(rgb.x , (float)0 , (float)255);
@@ -63,10 +63,10 @@ inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height 
 {
     std::pair <vec2 , vec2> bound = t.boundingBox();
     vec2 MIN = bound.first , MAX = bound.second;
-    vec3 color = {1 , 1 , 1};
 
     if (MAX.x < 0 || MAX.y < 0) return;
     else if (MIN.x > width - 1 || MIN.y > height - 1) return;
+    else if (t.signedArea() == 0) return;
 
     MIN.x = std::clamp(MIN.x , (float)0 , (float)(width - 1));
     MIN.y = std::clamp(MIN.y , (float)0 , (float)(height - 1));
@@ -77,7 +77,11 @@ inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height 
     {
         for (int j = MIN.x; j <= MAX.x; j++)
         {
-            if (t.contain({(float)(j + 0.5), (float)(i + 0.5)})) setBuffer(j , i , buffer , color , height , width);
+            if (t.contain({(float)(j + 0.5), (float)(i + 0.5)})) 
+            {
+                vec3 color = t.barycentric({(float)(j) , (float)(i)});
+                setBuffer(j , i , buffer , color , height , width);
+            }
         }
     }
 }

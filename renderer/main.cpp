@@ -18,7 +18,6 @@ int main()
     {
         for (size_t j = 0; j < width; j++)
         {
-            //vec3 color = {i / ((float)height - 1) , j / ((float)width - 1) , 0};
             vec3 color = {0 , 0 , 0};
 
             setBuffer(j , i , buffer , color , height , width);
@@ -40,7 +39,7 @@ int main()
     {
         for (size_t j = 0; j < width; j++)
         {
-            auto temp = down(buffer[k++] * 255);
+            auto temp = rgb_clamp(buffer[k++] * 255);
             out << temp << ' ';
         }
         out << '\n';
