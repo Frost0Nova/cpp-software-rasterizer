@@ -4,6 +4,7 @@
 #include "vec3.h"
 #include "vec2.h"
 #include "triangle.h"
+#include "vertex.h"
 #include <algorithm>
 #include <vector>
 
@@ -17,6 +18,16 @@ inline void setBuffer(int x , int y , std::vector <vec3>& buffer , vec3& color ,
     int pos = (y * width) + x;
 
     buffer[pos] = color;
+}
+
+inline void setDepth(int x , int y , std::vector <float>& buffer , float& depth, int& height , int& width)
+{
+    if (x < 0 || x >= width) return;
+        else if (y < 0 || y >= height) return;
+
+        int pos = (y * width) + x;
+
+        buffer[pos] = depth;
 }
 
 inline vec3 rgb_clamp(vec3 rgb)
@@ -59,7 +70,7 @@ inline void drawLine(int x1 , int y1 , int x2 , int y2 , std::vector <vec3>& buf
     
 }
 
-inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height , int& width)
+inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height , int& width , std::vector <float>& depth)
 {
     std::pair <vec2 , vec2> bound = t.boundingBox();
     vec2 MIN = bound.first , MAX = bound.second;
@@ -79,8 +90,14 @@ inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height 
         {
             if (t.contain({(float)(j + 0.5), (float)(i + 0.5)})) 
             {
-                vec3 color = t.barycentric({(float)(j) , (float)(i)});
+                vec3 w = t.barycentric({(float)(j + 0.5) , (float)(i + 0.5)});
+                float z = t.depthCheck(w);
+
+                if (z >= depth[i * width + j]) continue;
+                vec3 color = t.interpolate(w);
+            
                 setBuffer(j , i , buffer , color , height , width);
+                setDepth(j , i , depth , z , height , width);
             }
         }
     }

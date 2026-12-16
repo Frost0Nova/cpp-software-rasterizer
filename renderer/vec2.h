@@ -76,7 +76,7 @@ inline float cross2D(const vec2& a , const vec2& b)
     return a.x * b.y - a.y * b.x;
 }
 
-inline vec2 makeVector(const vec2& a , const vec2& b)
+inline vec2 makeVec2(const vec2& a , const vec2& b)
 {
     vec2 temp;
     temp.x = b.x - a.x;

@@ -8,10 +8,12 @@ It draws into a pixel buffer and saves the result as a PPM image.
 - PPM image output
 - Bresenham line drawing (integer-only), all directions, clipped at the edges
 - Fills triangles using edge functions with bounding-box clipping
+- Interpolate colors across triangle
+- Depth buffer
 
 ## Roadmap
 - [x] Triangle filling
-- [ ] Depth buffer
+- [x] Depth buffer
 - [ ] 3D transforms and .obj loading
 
 ## Build and run

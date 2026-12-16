@@ -2,23 +2,24 @@
 #define TRIANGLE_H
 
 #include "vec2.h"
+#include "vertex.h"
 #include <algorithm>
 #include <cmath>
 
 class triangle
 {
     public:
-    vec2 vertices[3];
-    vec2 edges[3]; 
+    vertex vertices[3];
+    vec2 edges[3];
     
     triangle()
     {
-        vertices[0] = vec2(); vertices[1] = vec2(); vertices[2] = vec2();
+        vertices[0] = vertex(); vertices[1] = vertex(); vertices[2] = vertex();
 
         makeEdges();
     }
     
-    triangle(const vec2& o_a , const vec2& o_b , const vec2& o_c)
+    triangle(const vertex& o_a , const vertex& o_b , const vertex& o_c)
     {
         vertices[0] = o_a; vertices[1] = o_b; vertices[2] = o_c;
 
@@ -38,14 +39,18 @@ class triangle
     {
         for (size_t i = 0; i < 3; i++)
         {
-            vec2 base = makeVector(vertices[i] , vertices[(i + 1) % 3]);
-            edges[i] = base;
+            vec3 base = makeVec3(vertices[i].pos , vertices[(i + 1) % 3].pos);
+            edges[i] = {base.x , base.y};
         }
     }
 
-    int signedArea() const
+    float signedArea() const
     {
-        return cross2D(vertices[1] - vertices[0] , vertices[2] - vertices[0]);
+        vec2 t0 = {vertices[0].pos.x , vertices[0].pos.y};
+        vec2 t1 = {vertices[1].pos.x , vertices[1].pos.y};
+        vec2 t2 = {vertices[2].pos.x , vertices[2].pos.y};
+
+        return cross2D(t1 - t0 , t2 - t0);
     }
 
     void swapSigned() 
@@ -56,16 +61,16 @@ class triangle
     vec2 min_tri() const
     {
         vec2 temp;
-        temp.x = std::floor(std::min(vertices[0].x , std::min(vertices[1].x , vertices[2].x)));
-        temp.y = std::floor(std::min(vertices[0].y , std::min(vertices[1].y , vertices[2].y)));
+        temp.x = std::floor(std::min(vertices[0].pos.x , std::min(vertices[1].pos.x , vertices[2].pos.x)));
+        temp.y = std::floor(std::min(vertices[0].pos.y , std::min(vertices[1].pos.y , vertices[2].pos.y)));
         return temp;
     }
 
     vec2 max_tri() const
     {
         vec2 temp;
-        temp.x = std::ceil(std::max(vertices[0].x , std::max(vertices[1].x , vertices[2].x)));
-        temp.y = std::ceil(std::max(vertices[0].y , std::max(vertices[1].y , vertices[2].y)));
+        temp.x = std::ceil(std::max(vertices[0].pos.x , std::max(vertices[1].pos.x , vertices[2].pos.x)));
+        temp.y = std::ceil(std::max(vertices[0].pos.y , std::max(vertices[1].pos.y , vertices[2].pos.y)));
         return temp;
     }
 
@@ -79,7 +84,8 @@ class triangle
         for (size_t i = 0; i < 3; i++)
         {
             vec2 base = edges[i];
-            vec2 point = makeVector(vertices[i] , p);
+            vec2 temp = {vertices[i].pos.x , vertices[i].pos.y};
+            vec2 point = makeVec2(temp, p);
 
             float dic = cross2D(base , point);
 
@@ -92,15 +98,27 @@ class triangle
     vec3 barycentric(const vec2& p) const
     {
         float wA , wG , wB;
-        int size = signedArea(); 
+        float size = signedArea(); 
 
-        wA = cross2D(edges[1] , makeVector(vertices[1] , p)) / size;
-        wG = cross2D(edges[2] , makeVector(vertices[2] , p)) / size;
-        wB = cross2D(edges[0] , makeVector(vertices[0] , p)) / size;
+        vec2 t0 = {vertices[0].pos.x , vertices[0].pos.y};
+        vec2 t1 = {vertices[1].pos.x , vertices[1].pos.y};
+        vec2 t2 = {vertices[2].pos.x , vertices[2].pos.y};
 
-        // std::cout << wA << ' ' << wG << ' ' << wB << '\n';
+        wA = ((cross2D(edges[1] , makeVec2(t1 , p)) / size));
+        wG = ((cross2D(edges[2] , makeVec2(t2 , p)) / size));
+        wB = ((cross2D(edges[0] , makeVec2(t0 , p)) / size));
 
         return vec3(wA , wG , wB);
+    }
+
+    vec3 interpolate(const vec3& w) const
+    {
+        return {w.x * vertices[0].color + w.y * vertices[1].color + w.z * vertices[2].color};
+    }
+
+    float depthCheck(const vec3& w) const
+    {
+        return w.x * vertices[0].pos.z + w.y * vertices[1].pos.z + w.z * vertices[2].pos.z;
     }
 };
 

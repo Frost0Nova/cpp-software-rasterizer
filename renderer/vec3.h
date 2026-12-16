@@ -80,4 +80,14 @@ inline vec3 cross(const vec3& a , const vec3& b)
     return temp;
 }
 
+inline vec3 makeVec3(const vec3& a , const vec3& b)
+{
+    vec3 temp;
+    temp.x = b.x - a.x;
+    temp.y = b.y - a.y;
+    temp.z = b.z - a.z;
+    return temp;
+}
+
+
 #endif
