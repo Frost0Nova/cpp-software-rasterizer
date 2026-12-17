@@ -103,5 +103,16 @@ inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height 
     }
 }
 
+inline bool projected(const vertex& v , const int& height , const int& width , vertex& p)
+{
+    if (v.pos.z <= 0) return false;
+
+    p = v;
+    p.pos.x = (p.pos.x / p.pos.z * height / 2.0) + width / 2.0;
+    p.pos.y = (-1 * p.pos.y / p.pos.z * height / 2.0) + height / 2.0;
+    p.pos.z = 1 - (1 / p.pos.z);
+
+    return true;
+}
 
 #endif
