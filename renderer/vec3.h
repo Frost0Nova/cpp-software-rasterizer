@@ -10,7 +10,7 @@ class vec3
     public:
 
     float x , y , z;
-    vec3() : x(0) , y(0) , z(0) {};
+    vec3() : x(0.0) , y(0.0) , z(0.0) {};
     vec3(const float& a , const float& b , const float& c) : x(a) , y(b) , z(c) {};
     vec3(const vec3& other) : x(other.x) ,  y(other.y) , z(other.z) {};
 

@@ -89,7 +89,7 @@ class triangle
 
             float dic = cross2D(base , point);
 
-            if (dic <= 0) return false;
+            if (dic < 0) return false;
         }
         
         return true;

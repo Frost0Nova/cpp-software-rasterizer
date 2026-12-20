@@ -5,6 +5,7 @@
 #include "vec2.h"
 #include "triangle.h"
 #include "vertex.h"
+#include "mesh.h"
 #include <algorithm>
 #include <vector>
 

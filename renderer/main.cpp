@@ -29,38 +29,51 @@ int main()
     out << width << ' ' << height << '\n';
     out << "255" << '\n';
 
-    for (size_t i = 0; i < 1; i++)
+    int n , m , k; std::cin >> n;
+
+    for (size_t i = 0; i < n; i++)
     {
-        vertex p[3];
-        vertex t[3];
+        mesh obj;
+        std::cin >> m >> k;
 
-        int j = 0;
-
-        while (j < 3)
+        for (size_t j = 0; j < m; j++)
         {
-            float x , y , z;
-            float c1 , c2 , c3;
-
-            std::cin >> x >> y >> z;
-            std::cin >> c1 >> c2 >> c3;
-
-            p[j] = vertex({x , y , z} , {c1 , c2 , c3});
-            if (!projected(p[j] , height , width , t[j])) continue;
-            j++;
+            float x , y , z; std::cin >> x >> y >> z;
+            vertex p;
+            if (!projected({{x , y , z} , vec3()} , height , width , p)) {j--; continue;}
+            obj.v_list.push_back({p.pos.x , p.pos.y , p.pos.z});
         }
         
-        triangle tri = triangle(t[0] , t[1] , t[2]);
+        for (size_t j = 0; j < k; j++)
+        {
+            float t1 , t2 , t3 , c1 , c2 , c3;
+            std::cin >> t1 >> t2 >> t3 >> c1 >> c2 >> c3;
+            obj.t_list.push_back({{t1 , t2 , t3} , {c1 , c2 , c3}});
+        }
         
-        fillTriangle(tri , buffer , height , width , depth);
+        for (size_t j = 0; j < k; j++)
+        {
+            vertex p1 , p2 , p3;
+            int a = obj.t_list[j].first.x , b = obj.t_list[j].first.y , c = obj.t_list[j].first.z;
+
+            if (a > k || b > k || c > k) continue;
+
+            p1.pos = obj.v_list[a]; p2.pos = obj.v_list[b]; p3.pos = obj.v_list[c];
+            p1.color = obj.t_list[j].second; p2.color = obj.t_list[j].second; p3.color = obj.t_list[j].second;
+
+            triangle t = triangle(p1 , p2 , p3);
+
+            fillTriangle(t , buffer , height , width , depth);
+        }
     }
     
-    int k = 0;
+    int nx = 0;
 
     for (size_t i = 0; i < height; i++)
     {
         for (size_t j = 0; j < width; j++)
         {
-            auto temp = rgb_clamp(buffer[k++] * 255);
+            auto temp = rgb_clamp(buffer[nx++] * 255);
             out << temp << ' ';
         }
         out << '\n';
