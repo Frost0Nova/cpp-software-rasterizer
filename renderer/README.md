@@ -10,6 +10,7 @@ It draws into a pixel buffer and saves the result as a PPM image.
 - Fills triangles using edge functions with bounding-box clipping
 - Interpolate colors across triangle
 - Depth buffer works on real coordinate
+- Rotation
 
 ## Roadmap
 - [x] Triangle filling

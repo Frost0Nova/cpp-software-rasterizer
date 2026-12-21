@@ -8,6 +8,7 @@
 #include "mesh.h"
 #include <algorithm>
 #include <vector>
+#include <cmath>
 
 #pragma once
 
@@ -115,5 +116,45 @@ inline bool projected(const vertex& v , const int& height , const int& width , v
 
     return true;
 }
+
+inline bool projected(const vec3& v , const int& height , const int& width , vec3& p)
+{
+    if (v.z <= 0) return false;
+
+    p = v;
+    p.x = (p.x / p.z * height / 2.0) + width / 2.0;
+    p.y = (-1 * p.y / p.z * height / 2.0) + height / 2.0;
+    p.z = 1 - (1 / p.z);
+
+    return true;
+}
+
+inline vec3 rotateX(const vec3& p , const float& theta)
+{
+    vec3 temp;
+    temp.x = p.x;
+    temp.y = (p.y * std::cosf(theta)) - (p.z * std::sinf(theta));
+    temp.z = (p.y * std::sinf(theta)) + (p.z * std::cosf(theta));
+    return temp;
+}
+
+inline vec3 rotateY(const vec3& p , const float& theta)
+{
+    vec3 temp;
+    temp.x = (p.x * std::cosf(theta)) + (p.z * std::sinf(theta));
+    temp.y = p.y;
+    temp.z = (p.z * std::cosf(theta)) - (p.x * std::sinf(theta));
+    return temp;
+}
+
+inline vec3 rotateZ(const vec3& p , const float& theta)
+{
+    vec3 temp;
+    temp.x = (p.x * std::cosf(theta)) - (p.y * std::sinf(theta));
+    temp.y = (p.x * std::sinf(theta)) + (p.y * std::cosf(theta));
+    temp.z = p.z;
+    return temp;
+}
+
 
 #endif
