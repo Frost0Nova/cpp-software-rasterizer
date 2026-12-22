@@ -12,6 +12,8 @@
 
 #pragma once
 
+float tolerance = 1e-6;
+
 inline void setBuffer(int x , int y , std::vector <vec3>& buffer , vec3& color , int& height , int& width)
 {
     if (x < 0 || x >= width) return;
@@ -95,7 +97,9 @@ inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height 
                 vec3 w = t.barycentric({(float)(j + 0.5) , (float)(i + 0.5)});
                 float z = t.depthCheck(w);
 
-                if (z >= depth[i * width + j]) continue;
+                if (z > depth[i * width + j]) continue;
+                else if (std::abs(z - depth[i * width + j]) <= tolerance) continue;
+
                 vec3 color = t.interpolate(w);
             
                 setBuffer(j , i , buffer , color , height , width);

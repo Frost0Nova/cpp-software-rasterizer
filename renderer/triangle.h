@@ -90,6 +90,8 @@ class triangle
             float dic = cross2D(base , point);
 
             if (dic < 0) return false;
+            else if (dic == 0 && edges[i].y == 0 && edges[i].x < 0) return false;
+            else if (dic == 0 && edges[i].y > 0) return false;
         }
         
         return true;
