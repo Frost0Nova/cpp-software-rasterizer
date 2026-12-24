@@ -74,6 +74,19 @@ inline void drawLine(int x1 , int y1 , int x2 , int y2 , std::vector <vec3>& buf
     
 }
 
+inline void fillBlack(std::vector <vec3>& buffer , int& height , int& width)
+{
+    for (size_t i = 0; i < height; i++)
+    {
+        for (size_t j = 0; j < width; j++)
+        {
+            vec3 color = {0 , 0 , 0};
+
+            setBuffer(j , i , buffer , color , height , width);
+        }     
+    }
+}
+
 inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height , int& width , std::vector <float>& depth)
 {
     std::pair <vec2 , vec2> bound = t.boundingBox();
@@ -160,5 +173,63 @@ inline vec3 rotateZ(const vec3& p , const float& theta)
     return temp;
 }
 
+inline bool loadObj(const std::string& path, mesh& obj)
+{
+    std::ifstream in(path);          
+    if (!in) return false;
+
+    std::string line;
+    while (std::getline(in, line))            
+    {
+        std::istringstream ss(line);          
+
+        if (line == "") continue;
+
+        std::string type;
+        
+        ss >> type;
+
+        if (type == "v")
+        {
+            float x , y , z; ss >> x >> y >> z;
+            obj.v_list.push_back(vec3(x , y , z));
+        }
+        else if (type == "f")
+        {
+            std::vector <int> temp;
+            std::string cornor;
+
+            while (ss >> cornor)
+            {
+                auto pos = cornor.find('/');
+                int num;
+
+                if (pos != std::string::npos) num = std::stoi(cornor.substr(0 , pos)) - 1;
+                else num = std::stoi(cornor) - 1;
+
+                if (num < 0) continue;
+
+                temp.push_back(num);
+            }
+
+            if (temp.size() < 3) continue;
+
+            for (size_t i = 1; i < temp.size() - 1; i++)
+            {
+                obj.t_list.push_back({vec3(temp[0] , temp[i] , temp[i + 1]) , vec3(1 , 1 , 1)});
+            }
+        }
+    }
+
+    return true;
+}
+
+inline vec3 lighting(const vec3& lightSource , const triangle& t)
+{
+    vec3 normal = cross(makeVec3(t.vertices[0].pos , t.vertices[2].pos) , makeVec3(t.vertices[0].pos , t.vertices[1].pos)).normalize();
+    float w = std::clamp(dot(lightSource.normalize() , normal) , 0.0f , 1.0f);
+
+    return vec3(w , w , w);
+}
 
 #endif

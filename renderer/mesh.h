@@ -11,7 +11,6 @@ class mesh
     public:
     std::vector <vec3> v_list;
     std::vector <std::pair <vec3 , vec3>> t_list;
-    std::vector <vec3> temp_list;
 
     std::pair <vec3 , vec3> boundingBox()
     {
