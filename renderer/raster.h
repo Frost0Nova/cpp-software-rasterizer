@@ -112,7 +112,7 @@ inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height 
                 float z = t.depthCheck(w);
 
                 if (z > depth[i * width + j]) continue;
-                else if (std::abs(z - depth[i * width + j]) <= tolerance) continue;
+                else if (std::abs(z - depth[i * width + j]) <= tolerance) continue; // for float numbers error
 
                 vec3 color = t.interpolate(w);
             
