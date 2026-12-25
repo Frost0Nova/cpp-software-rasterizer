@@ -8,30 +8,107 @@
 #include <iomanip>
 #include "raster.h"
 
+void savePPM(const std::string& filename , const std::vector<vec3>& buffer , int& height , int& width);
+void line(int& height , int& width);
+void tri(int& height , int& width);
+void render(int& height , int& width);
+
 int main()
 {
-    int height , width; std::cin >> height >> width;
+    int height , width; std::cin >> height >> width; 
+    std::string mode; std::cin >> mode;
+
+    if (mode == "line") line(height , width);
+    else if (mode == "triangle") tri(height , width);
+    else if (mode == "render") render(height , width);
+}
+
+void savePPM(const std::string& filename , const std::vector<vec3>& buffer , int& height , int& width)
+{
+    std::ofstream out(filename);
+    if (!out) { std::cerr << "could not open file\n"; return; }
+
+    out << "P3\n" << width << ' ' << height << "\n255\n";
+    int nx = 0;
+    for (int j = 0; j < height; j++)
+    {
+        for (int k = 0; k < width; k++)
+        {
+            auto temp = rgb_clamp(buffer[nx++] * 255);
+            out << temp << ' ';
+        }
+        out << '\n';
+    }
+}
+
+void line(int& height , int& width)
+{
+    std::vector <vec3> buffer(height * width);
+
+    int x1 , y1 , x2 , y2; std::cin >> x1 >> y1 >> x2 >> y2;
+
+    drawLine(x1 , y1 , x2 , y2 , buffer , height , width);
+
+    savePPM("drawLine.PPM" , buffer , height , width);
+}
+
+void tri(int& height , int& width)
+{
+    std::vector <vec3> buffer(height * width);
+    std::vector <float> depth(height * width , 1);
+
+    for (size_t i = 0; i < 1; i++)
+    {
+        vertex p[3];
+        vertex t[3];
+
+        int j = 0;
+
+        while (j < 3)
+        {
+            float x , y , z;
+            float c1 , c2 , c3;
+
+            std::cin >> x >> y >> z;
+            std::cin >> c1 >> c2 >> c3;
+
+            p[j] = vertex({x , y , z} , {c1 , c2 , c3});
+            if (!projected(p[j] , height , width , t[j])) continue;
+            j++;
+        }
+        
+        triangle tri = triangle(t[0] , t[1] , t[2]);
+        
+        fillTriangle(tri , buffer , height , width , depth);
+    }
+
+    savePPM("triangle.PPM" , buffer , height , width);
+}
+
+void render(int& height , int& width)
+{
     std::string path; std::cin >> path;
     float x , y , z; std::cin >> x >> y >> z;
     vec3 lightSource = {x , y , z}; 
     float theta; std::cin >> theta;
     mesh obj;
 
-    if (!loadObj(path , obj)) {std::cerr << "could not open file\n"; return 1;} 
+    if (!loadObj(path , obj)) {std::cerr << "could not open file\n"; return;}
 
     auto bb = obj.boundingBox();
     vec3 center = vec3((bb.first.x + bb.second.x) / 2.0 , (bb.first.y + bb.second.y) / 2.0 , (bb.first.z + bb.second.z) / 2.0);
+    float size = std::max((bb.second.x - bb.first.x) / 2.0 , std::max((bb.second.y - bb.first.y) / 2.0 , (bb.second.z + bb.first.z) / 2.0)) / 2.0f;
     
     int num = 0;
     float cur_theta = 0;
 
-    while (cur_theta < 360)
+    while (cur_theta < 180)
     {
         std::ostringstream name;
         name << "frame" << std::setw(3) << std::setfill('0') << num << ".ppm";
 
         std::ofstream out(name.str());
-        if (!out) {std::cerr << "could not open file\n"; return 1;}
+        if (!out) {std::cerr << "could not open file\n"; return;}
 
         std::vector <vec3> buffer(height * width);
         std::vector <float> depth(height * width , 1);
@@ -51,7 +128,8 @@ int main()
             temp_list[j] = rotateX(temp_list[j] , cur_theta * M_PI / 180.0);
             temp_list[j] = rotateY(temp_list[j] , cur_theta * M_PI / 180.0);
             temp_list[j] = rotateZ(temp_list[j] , cur_theta * M_PI / 180.0);
-            temp_list[j] = temp_list[j] + center;
+            if (size != 0) temp_list[j] = temp_list[j] * (1.0f / size);
+            temp_list[j] = temp_list[j] + center; temp_list[j].z = temp_list[j].z + 5.0f;
         }
 
         for (size_t j = 0; j < obj.t_list.size(); j++)
@@ -82,20 +160,10 @@ int main()
 
             fillTriangle(t , buffer , height , width , depth);
         }
-        
-        int nx = 0;
 
-        for (size_t j = 0; j < height; j++)
-        {
-            for (size_t k = 0; k < width; k++)
-            {
-                auto temp = rgb_clamp(buffer[nx++] * 255);
-                out << temp << ' ';
-            }
-            out << '\n';
-        }
+        savePPM(name.str() , buffer , height , width);
 
         num++;
         cur_theta += theta;
-    } 
+    }
 }
