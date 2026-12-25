@@ -3,7 +3,7 @@
 
 #include "vec3.h"
 
-class vertex
+class vertex    // a class that hold position and color for every vectex
 {
     public:
     vec3 pos;

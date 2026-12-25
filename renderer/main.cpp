@@ -9,9 +9,17 @@
 #include "raster.h"
 
 void savePPM(const std::string& filename , const std::vector<vec3>& buffer , int& height , int& width);
+    // save buffer to a file and it into ouput
+
 void line(int& height , int& width);
+    // a func when want to draw line 
+    
 void tri(int& height , int& width);
+    // a func when want to deaw triangle
+
 void render(int& height , int& width);
+    // a func when want to render an object 
+
 
 int main()
 {
@@ -29,7 +37,9 @@ void savePPM(const std::string& filename , const std::vector<vec3>& buffer , int
     if (!out) { std::cerr << "could not open file\n"; return; }
 
     out << "P3\n" << width << ' ' << height << "\n255\n";
+
     int nx = 0;
+
     for (int j = 0; j < height; j++)
     {
         for (int k = 0; k < width; k++)
@@ -102,7 +112,7 @@ void render(int& height , int& width)
     int num = 0;
     float cur_theta = 0;
 
-    while (cur_theta < 180)
+    while (cur_theta < 360)
     {
         std::ostringstream name;
         name << "frame" << std::setw(3) << std::setfill('0') << num << ".ppm";
@@ -115,10 +125,6 @@ void render(int& height , int& width)
 
         fillBlack(buffer , height , width);
 
-        out << "P3" << '\n';
-        out << width << ' ' << height << '\n';
-        out << "255" << '\n';
-
         std::vector <vec3> temp_list = obj.v_list;
         std::vector <vec3> graySacle(obj.t_list.size() , vec3(1 , 1 , 1));
 
@@ -129,7 +135,7 @@ void render(int& height , int& width)
             temp_list[j] = rotateY(temp_list[j] , cur_theta * M_PI / 180.0);
             temp_list[j] = rotateZ(temp_list[j] , cur_theta * M_PI / 180.0);
             if (size != 0) temp_list[j] = temp_list[j] * (1.0f / size);
-            temp_list[j] = temp_list[j] + center; temp_list[j].z = temp_list[j].z + 5.0f;
+            temp_list[j] = temp_list[j] + center; temp_list[j].z = temp_list[j].z + 5.0f;   //offset depth
         }
 
         for (size_t j = 0; j < obj.t_list.size(); j++)
@@ -140,6 +146,8 @@ void render(int& height , int& width)
             else if (temp_list[a].z <= 0 || temp_list[b].z <= 0 || temp_list[c].z <= 0) continue;
 
             triangle t = triangle({temp_list[a] , graySacle[j]} , {temp_list[b] , graySacle[j]} , {temp_list[c] , graySacle[j]});
+                // make all vertex in triangle valid with contructer in class
+
             graySacle[j] = lighting(lightSource , t);
         }
             
@@ -158,7 +166,7 @@ void render(int& height , int& width)
 
             triangle t = triangle(p1 , p2 , p3);
 
-            fillTriangle(t , buffer , height , width , depth);
+            fillTriangle(t , buffer , height , width , depth); 
         }
 
         savePPM(name.str() , buffer , height , width);

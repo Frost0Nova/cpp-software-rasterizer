@@ -6,11 +6,11 @@
 #include <algorithm>
 #include "vec3.h"
 
-class mesh
+class mesh  // a class that hold vertices and triangle to make an object
 {
     public:
     std::vector <vec3> v_list;
-    std::vector <std::pair <vec3 , vec3>> t_list;
+    std::vector <std::pair <vec3 , vec3>> t_list; // run 0 to n
 
     std::pair <vec3 , vec3> boundingBox()
     {

@@ -5,7 +5,7 @@
 #include <cmath>
 #include <sstream>
 
-class vec3
+class vec3  // a 3D vector class
 {
     public:
 

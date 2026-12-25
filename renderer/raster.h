@@ -27,11 +27,11 @@ inline void setBuffer(int x , int y , std::vector <vec3>& buffer , vec3& color ,
 inline void setDepth(int x , int y , std::vector <float>& buffer , float& depth, int& height , int& width)
 {
     if (x < 0 || x >= width) return;
-        else if (y < 0 || y >= height) return;
+    else if (y < 0 || y >= height) return;
 
-        int pos = (y * width) + x;
+    int pos = (y * width) + x;
 
-        buffer[pos] = depth;
+    buffer[pos] = depth;
 }
 
 inline vec3 rgb_clamp(vec3 rgb)
@@ -46,7 +46,8 @@ inline vec3 rgb_clamp(vec3 rgb)
 inline void drawLine(int x1 , int y1 , int x2 , int y2 , std::vector <vec3>& buffer , int& height , int& width)
 {
     bool steep = std::abs(y2 - y1) > std::abs(x2 - x1);
-    if (steep) {std::swap(x1 , y1); std::swap(x2 , y2);}
+    if (steep) {std::swap(x1 , y1); std::swap(x2 , y2);}    // swap x and y of two endpoint , which make it not steep
+                                                            // but have to swap back
 
     std::pair <int , int> p1 = {x1 , y1} , p2 = {x2 , y2};
     std::pair <int , int> str = std::min(p1 , p2) , end = std::max(p1 , p2);
@@ -105,7 +106,7 @@ inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height 
     {
         for (int j = MIN.x; j <= MAX.x; j++)
         {
-            if (t.contain({(float)(j + 0.5), (float)(i + 0.5)})) 
+            if (t.contain({(float)(j + 0.5), (float)(i + 0.5)}))    // test for the center of pixel, not egde
             {
                 vec3 w = t.barycentric({(float)(j + 0.5) , (float)(i + 0.5)});
                 float z = t.depthCheck(w);
@@ -129,12 +130,12 @@ inline bool projected(const vertex& v , const int& height , const int& width , v
     p = v;
     p.pos.x = (p.pos.x / p.pos.z * height / 2.0) + width / 2.0;
     p.pos.y = (-1 * p.pos.y / p.pos.z * height / 2.0) + height / 2.0;
-    p.pos.z = 1 - (1 / p.pos.z);
+    p.pos.z = 1 - (1 / p.pos.z);    // 1 / z tell you how vertex will shrink which can be way to tell how deep is it
 
     return true;
 }
 
-inline bool projected(const vec3& v , const int& height , const int& width , vec3& p)
+inline bool projected(const vec3& v , const int& height , const int& width , vec3& p) // projecting but with vec3
 {
     if (v.z <= 0) return false;
 
@@ -204,8 +205,8 @@ inline bool loadObj(const std::string& path, mesh& obj)
                 auto pos = cornor.find('/');
                 int num;
 
-                if (pos != std::string::npos) num = std::stoi(cornor.substr(0 , pos)) - 1;
-                else num = std::stoi(cornor) - 1;
+                if (pos != std::string::npos) num = std::stoi(cornor.substr(0 , pos)) - 1; // minus 1 to make it work on mesh
+                else num = std::stoi(cornor) - 1;   // ingore vt , vn for now, might build in future
 
                 if (num < 0) continue;
 

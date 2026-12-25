@@ -6,11 +6,11 @@
 #include <algorithm>
 #include <cmath>
 
-class triangle
+class triangle // a triangle already in screen space (x, y in pixels; z is the depth value 1 - 1/z, 0 = near)
 {
     public:
     vertex vertices[3];
-    vec2 edges[3];
+    vec2 edges[3];  // store in counter clock-wise order
     
     triangle()
     {
@@ -18,7 +18,8 @@ class triangle
 
         makeEdges();
     }
-    
+
+    // The constructor orders the corners and caches the edges, so don't edit vertices afterward
     triangle(const vertex& o_a , const vertex& o_b , const vertex& o_c)
     {
         vertices[0] = o_a; vertices[1] = o_b; vertices[2] = o_c;
@@ -53,7 +54,7 @@ class triangle
         return cross2D(t1 - t0 , t2 - t0);
     }
 
-    void swapSigned() 
+    void swapSigned()
     {
         std::swap(vertices[1] , vertices[2]);
     }
@@ -106,19 +107,19 @@ class triangle
         vec2 t1 = {vertices[1].pos.x , vertices[1].pos.y};
         vec2 t2 = {vertices[2].pos.x , vertices[2].pos.y};
 
-        wA = ((cross2D(edges[1] , makeVec2(t1 , p)) / size));
-        wG = ((cross2D(edges[2] , makeVec2(t2 , p)) / size));
-        wB = ((cross2D(edges[0] , makeVec2(t0 , p)) / size));
+        wA = ((cross2D(edges[1] , makeVec2(t1 , p)) / size));   // ratio of each cornor
+        wG = ((cross2D(edges[2] , makeVec2(t2 , p)) / size));   
+        wB = ((cross2D(edges[0] , makeVec2(t0 , p)) / size));   
 
         return vec3(wA , wG , wB);
     }
 
-    vec3 interpolate(const vec3& w) const
+    vec3 interpolate(const vec3& w) const   
     {
         return {w.x * vertices[0].color + w.y * vertices[1].color + w.z * vertices[2].color};
     }
 
-    float depthCheck(const vec3& w) const
+    float depthCheck(const vec3& w) const   
     {
         return w.x * vertices[0].pos.z + w.y * vertices[1].pos.z + w.z * vertices[2].pos.z;
     }

@@ -5,7 +5,7 @@
 #include <cmath>
 #include <sstream>
 
-class vec2
+class vec2  // a 2D vector class
 {
     public:
 
@@ -71,7 +71,7 @@ inline float dot(const vec2& a , const vec2& b)
     return a.x * b.x + a.y * b.y;
 }
 
-inline float cross2D(const vec2& a , const vec2& b)
+inline float cross2D(const vec2& a , const vec2& b) // an area of parallelogram
 {
     return a.x * b.y - a.y * b.x;
 }
