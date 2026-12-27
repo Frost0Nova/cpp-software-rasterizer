@@ -2,7 +2,7 @@
 
 [Back to the project overview](README.md)
 
-This file is for me someone who wants to understand how this project works.
+This file is for someone who wants to understand how this project works.
 This contain all the concept behind all the function and math in this project, some of my understanding maybe wrong so i'm open for any correction to make it better understanding and sorry for trouble in advace, my english is not that good, i write from what i think is right.
 
 ## Pipeline
