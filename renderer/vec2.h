@@ -10,7 +10,7 @@ class vec2  // a 2D vector class
     public:
 
     float x , y;
-    vec2() : x(0) , y(0) {};
+    vec2() : x(0.0f) , y(0.0f) {};
     vec2(const float& a , const float& b) : x(a) , y(b) {};
     vec2(const vec2& other) : x(other.x) ,  y(other.y) {};
 
@@ -51,9 +51,9 @@ class vec2  // a 2D vector class
         vec2 temp;
         float s = length();
 
-        if (s == 0) return vec2(0 , 0);
+        if (s == 0.0f) return vec2(0.0f , 0.0f);
 
-        temp = *this * (1 / s);
+        temp = *this * (1.0f / s);
         return temp;
     }
 

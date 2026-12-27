@@ -10,7 +10,7 @@ class vec3  // a 3D vector class
     public:
 
     float x , y , z;
-    vec3() : x(0.0) , y(0.0) , z(0.0) {};
+    vec3() : x(0.0f) , y(0.0f) , z(0.0f) {};
     vec3(const float& a , const float& b , const float& c) : x(a) , y(b) , z(c) {};
     vec3(const vec3& other) : x(other.x) ,  y(other.y) , z(other.z) {};
 
@@ -51,9 +51,9 @@ class vec3  // a 3D vector class
         vec3 temp;
         float s = length();
 
-        if (s == 0) return vec3(0 , 0 , 0);
+        if (s == 0.0f) return vec3(0.0f , 0.0f , 0.0f);
 
-        temp = *this * (1 / s);
+        temp = *this * (1.0f / s);
         return temp;
     }
 

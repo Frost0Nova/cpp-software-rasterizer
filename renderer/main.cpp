@@ -106,8 +106,8 @@ void render(int& height , int& width)
     if (!loadObj(path , obj)) {std::cerr << "could not open file\n"; return;}
 
     auto bb = obj.boundingBox();
-    vec3 center = vec3((bb.first.x + bb.second.x) / 2.0 , (bb.first.y + bb.second.y) / 2.0 , (bb.first.z + bb.second.z) / 2.0);
-    float size = std::max((bb.second.x - bb.first.x) / 2.0 , std::max((bb.second.y - bb.first.y) / 2.0 , (bb.second.z + bb.first.z) / 2.0)) / 2.0f;
+    vec3 center = vec3((bb.first.x + bb.second.x) / 2.0f , (bb.first.y + bb.second.y) / 2.0f , (bb.first.z + bb.second.z) / 2.0f);
+    float size = std::max((bb.second.x - bb.first.x) / 2.0f , std::max((bb.second.y - bb.first.y) / 2.0f , (bb.second.z + bb.first.z) / 2.0f)) / 2.0f;
     
     int num = 0;
     float cur_theta = 0;
@@ -126,14 +126,14 @@ void render(int& height , int& width)
         fillBlack(buffer , height , width);
 
         std::vector <vec3> temp_list = obj.v_list;
-        std::vector <vec3> graySacle(obj.t_list.size() , vec3(1 , 1 , 1));
+        std::vector <vec3> graySacle(obj.t_list.size() , vec3(1.0f , 1.0f , 1.0f));
 
         for (size_t j = 0; j < temp_list.size(); j++)
         {
             temp_list[j] = temp_list[j] - center;
-            temp_list[j] = rotateX(temp_list[j] , cur_theta * M_PI / 180.0);
-            temp_list[j] = rotateY(temp_list[j] , cur_theta * M_PI / 180.0);
-            temp_list[j] = rotateZ(temp_list[j] , cur_theta * M_PI / 180.0);
+            temp_list[j] = rotateX(temp_list[j] , cur_theta * M_PI / 180.0f);
+            temp_list[j] = rotateY(temp_list[j] , cur_theta * M_PI / 180.0f);
+            temp_list[j] = rotateZ(temp_list[j] , cur_theta * M_PI / 180.0f);
             if (size != 0) temp_list[j] = temp_list[j] * (1.0f / size);
             temp_list[j] = temp_list[j] + center; temp_list[j].z = temp_list[j].z + 5.0f;   //offset depth
         }

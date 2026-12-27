@@ -106,9 +106,9 @@ inline void fillTriangle(triangle& t , std::vector <vec3>& buffer , int& height 
     {
         for (int j = MIN.x; j <= MAX.x; j++)
         {
-            if (t.contain({(float)(j + 0.5), (float)(i + 0.5)}))    // test for the center of pixel, not egde
+            if (t.contain({(j + 0.5f), (float)(i + 0.5f)}))    // test for the center of pixel, not egde
             {
-                vec3 w = t.barycentric({(float)(j + 0.5) , (float)(i + 0.5)});
+                vec3 w = t.barycentric({(j + 0.5f) , (i + 0.5f)});
                 float z = t.depthCheck(w);
 
                 if (z > depth[i * width + j]) continue;
@@ -128,9 +128,9 @@ inline bool projected(const vertex& v , const int& height , const int& width , v
     if (v.pos.z <= 0) return false;
 
     p = v;
-    p.pos.x = (p.pos.x / p.pos.z * height / 2.0) + width / 2.0;
-    p.pos.y = (-1 * p.pos.y / p.pos.z * height / 2.0) + height / 2.0;
-    p.pos.z = 1 - (1 / p.pos.z);    // 1 / z tell you how vertex will shrink which can be way to tell how deep is it
+    p.pos.x = (p.pos.x / p.pos.z * height / 2.0f) + width / 2.0f;
+    p.pos.y = (-1.0f * p.pos.y / p.pos.z * height / 2.0f) + height / 2.0f;
+    p.pos.z = 1.0f - (1.0f / p.pos.z);    // 1 / z tell you how vertex will shrink which can be way to tell how deep is it
 
     return true;
 }
@@ -140,9 +140,9 @@ inline bool projected(const vec3& v , const int& height , const int& width , vec
     if (v.z <= 0) return false;
 
     p = v;
-    p.x = (p.x / p.z * height / 2.0) + width / 2.0;
-    p.y = (-1 * p.y / p.z * height / 2.0) + height / 2.0;
-    p.z = 1 - (1 / p.z);
+    p.x = (p.x / p.z * height / 2.0f) + width / 2.0f;
+    p.y = (-1.0f * p.y / p.z * height / 2.0f) + height / 2.0f;
+    p.z = 1.0f - (1.0f / p.z);
 
     return true;
 }
@@ -217,7 +217,7 @@ inline bool loadObj(const std::string& path, mesh& obj)
 
             for (size_t i = 1; i < temp.size() - 1; i++)
             {
-                obj.t_list.push_back({vec3(temp[0] , temp[i] , temp[i + 1]) , vec3(1 , 1 , 1)});
+                obj.t_list.push_back({vec3(temp[0] , temp[i] , temp[i + 1]) , vec3(1.0f , 1.0f , 1.0f)});
             }
         }
     }

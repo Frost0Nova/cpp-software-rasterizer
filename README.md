@@ -91,3 +91,5 @@ The program read the path for input, calculate a center and boundingbox, recalcu
 - In conclusion, it was a float rounding error so i put tolerance value to decide if two value is equal
 
 - Maybe is not as complate right now but i'm planning to build it continually
+
+(I used an AI tool for the document template and some feedback. The explanations and code are written by me.)
